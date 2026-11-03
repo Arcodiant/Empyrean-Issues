@@ -1,0 +1,91 @@
+name: Bug report
+description: Report a defect in the engine
+title: "[Bug] "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: "Summary"
+      description: "Observed versus expected, in one paragraph."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "Reproduction"
+      description: "The minimal path: numbered steps, the smallest scene or snippet that shows it, and any asset needed. A repro against a fresh project beats one buried in your game."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected"
+      description: "One line."
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual"
+      description: "One line. Include exact error text where there is any."
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: "Impact"
+      description: "What this breaks in your game and how often; is it blocking?"
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: "Workaround"
+      description: "What you are doing meanwhile, and its cost. If it is painless, say so."
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: "Operating system"
+      description: "Name and version."
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: "GPU"
+      description: "Model, or n/a if the bug cannot depend on it."
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: "GPU driver version"
+      description: "Or n/a if the bug cannot depend on it."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Engine version assessed against"
+      description: "The Arcodiant.Empyrean version you evaluated. A report is a claim about what the engine does at a specific version; check the package docs at that version first."
+      placeholder: "0.45.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "Your honest assessment. Blocking: a milestone cannot ship and no workaround exists. High: critical path soon, costly workaround. Medium: wanted, workaround in place. Low: eventually. Polish: quality of life."
+      options:
+        - Blocking
+        - High
+        - Medium
+        - Low
+        - Polish
+      default: 2
+    validations:
+      required: true

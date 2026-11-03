@@ -1,0 +1,76 @@
+name: Feature request
+description: Request a missing engine capability
+title: "[Feature] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: "Summary"
+      description: "The requested capability in 2-4 sentences."
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: "What the engine has today (the gap)"
+      description: "The existing API you evaluated at the version below, why it does not cover the need, and where the gap starts and ends. Cite real type and member names. Naming a comparable feature in Unity, Unreal or Godot helps."
+    validations:
+      required: true
+  - type: textarea
+    id: capability
+    attributes:
+      label: "Requested capability"
+      description: "The pieces, numbered, in priority order. Mark each must-have or welcome stretch, so a minimal first version can ship. Request the capability, not the implementation."
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: "Out of scope - what stays game-side"
+      description: "What you are explicitly not asking for, including any expansive version you do not want built."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Acceptance criteria"
+      description: "Numbered, testable statements that would make you call the first version done."
+    validations:
+      required: true
+  - type: textarea
+    id: consumer
+    attributes:
+      label: "Priority and consumer"
+      description: "What this blocks or unblocks in your game, and when you would next consume it."
+    validations:
+      required: true
+  - type: textarea
+    id: interim
+    attributes:
+      label: "Interim"
+      description: "What your game does until it ships, and what that workaround costs. 'Nothing, we wait' is a fine answer."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Engine version assessed against"
+      description: "The Arcodiant.Empyrean version you evaluated. A report is a claim about what the engine does at a specific version; check the package docs at that version first."
+      placeholder: "0.45.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "Your honest assessment. Blocking: a milestone cannot ship and no workaround exists. High: critical path soon, costly workaround. Medium: wanted, workaround in place. Low: eventually. Polish: quality of life."
+      options:
+        - Blocking
+        - High
+        - Medium
+        - Low
+        - Polish
+      default: 2
+    validations:
+      required: true

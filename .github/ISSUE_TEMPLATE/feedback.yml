@@ -1,0 +1,48 @@
+name: Feedback
+description: A papercut, documentation gap or API-shape friction
+title: "[Feedback] "
+labels: ["type:feedback"]
+body:
+  - type: textarea
+    id: observation
+    attributes:
+      label: "Observation"
+      description: "What was confusing, awkward or surprising, in the context where you hit it."
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Suggestion"
+      description: "Optional: a concrete improvement if you see one."
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: "Impact"
+      description: "The cost of leaving it as is: time lost, code contorted, docs misread."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Engine version assessed against"
+      description: "The Arcodiant.Empyrean version you evaluated. A report is a claim about what the engine does at a specific version; check the package docs at that version first."
+      placeholder: "0.45.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "Your honest assessment. Blocking: a milestone cannot ship and no workaround exists. High: critical path soon, costly workaround. Medium: wanted, workaround in place. Low: eventually. Polish: quality of life."
+      options:
+        - Blocking
+        - High
+        - Medium
+        - Low
+        - Polish
+      default: 2
+    validations:
+      required: true
