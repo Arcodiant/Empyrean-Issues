@@ -1,7 +1,7 @@
 name: Feedback
 description: A papercut, documentation gap or API-shape friction
 title: "[Feedback] "
-labels: ["type:feedback"]
+labels: ["type:feedback", "needs-triage"]
 body:
   - type: textarea
     id: observation

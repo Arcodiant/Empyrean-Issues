@@ -1,7 +1,7 @@
 name: Feature request
 description: Request a missing engine capability
 title: "[Feature] "
-labels: ["type:feature"]
+labels: ["type:feature", "needs-triage"]
 body:
   - type: textarea
     id: summary
