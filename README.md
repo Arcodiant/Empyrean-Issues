@@ -4,6 +4,9 @@ Public intake for the `Arcodiant.Empyrean.*` packages. Report a bug, request a
 feature or give feedback here; you do not need access to the engine source.
 This repository holds no engine code, only issues, labels and these notes.
 
+New to the engine? Start with the [Quickstart](QUICKSTART.md). Upgrading? Read the
+[Changelog](CHANGELOG.md).
+
 Pick an issue form: **Feature request**, **Bug report** or **Feedback**. Each
 asks for the engine version you assessed against and your honest priority.
 
@@ -55,7 +58,9 @@ upgrading. Find shipped requests with `gh issue list --label landed --state clos
 
 The docs ship inside each package. After restoring, read `docs/AGENTS.md` in the
 `Arcodiant.Empyrean` package (in your NuGet cache), which indexes every package,
-and the per-package `docs/CHANGELOG.md` for upgrade notes.
+and the per-package `docs/CHANGELOG.md` for upgrade notes. [CHANGELOG.md](CHANGELOG.md)
+here combines every package's changelog by release; it is regenerated from nuget.org after
+each release, so don't edit it by hand.
 
 ## License
 

@@ -1,0 +1,33 @@
+name: Sync changelog
+
+# Rebuilds CHANGELOG.md from the packages on nuget.org. The engine's release process
+# dispatches it after a publish; the daily run catches a release that did not.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: write
+
+concurrency: sync-changelog
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .github/scripts/sync_changelog.py --self-test
+      - run: python .github/scripts/sync_changelog.py .
+      - name: Commit if changed
+        run: |
+          git add -A CHANGELOG.md changelog
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          latest=$(sed -n 's/^## \([0-9][0-9.]*\)$/\1/p' CHANGELOG.md | head -n 1)
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Changelog through $latest"
+          git push
