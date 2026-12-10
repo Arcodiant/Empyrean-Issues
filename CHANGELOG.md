@@ -8,6 +8,40 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.139.3
+
+### Arcodiant.Empyrean.Graphics
+
+- **Added: wireframe view.** `Camera.Wireframe = true` draws the camera's scene meshes as their triangle edges,
+  with any material, switched at run time per camera; sprites, tile layers and scene text draw as the outlines of
+  their quads. Only the colour pass changes; shadows, the depth prepass and
+  traced effects still draw filled. `IVulkanDeviceManager.SupportsWireframe` says whether the device can (it needs
+  dynamic polygon mode and `fillModeNonSolid`, which the engine now enables when reported); where it cannot, the
+  camera draws filled. **What to update:** nothing. The package now depends on `Arcodiant.Vulkan` 0.8.0.
+
+## 0.139.2
+
+### Arcodiant.Empyrean.Geometry
+
+- **Added: `PositionUvNormalAttributesVertex`** (`PositionUvNormalVertex` plus four game-defined `Vector4`s,
+  `Attribute0` to `Attribute3`, 96 bytes) and the per-vertex semantics `VertexSemantic.Attribute0` to `Attribute3`
+  (shader input locations 26 to 29). The graphics package draws such a mesh on its standard path and hands the
+  values to a fragment variant. **What to update:** nothing.
+
+### Arcodiant.Empyrean.Graphics
+
+- **Added: game-defined per-vertex values for fragment variants.** Build a mesh from the new
+  `PositionUvNormalAttributesVertex` (`PositionUvNormalVertex` plus four `Vector4`s, `Attribute0` to `Attribute3`, 96
+  bytes), static or streaming, and a fragment variant reads the four values interpolated across each triangle by
+  declaring the entry-point input `[[vk::location(16)]] float4 vertexAttributes[4] : TEXCOORD16`. `Mesh.Update` on a
+  streaming mesh rewrites them each frame. Every pass draws such a mesh with the standard shaders (shadows, depth
+  prepass and cutaway included), and without a variant it renders as a `PositionUvNormalVertex` mesh does.
+  `StandardShader.AttributesVertexLayout` is the layout a custom vertex type must match. A variant that declares
+  location 16 on a mesh without the values draws with the standard fragment stage and logs a warning naming the
+  variant and the layout. See the meshes and vertex layouts guide. **What to update:** nothing. To use it, switch
+  the mesh's vertex type and add the location-16 input to the variant. Values packed into the UV as a workaround
+  can move to an attribute, which frees the UV for texturing again.
+
 ## 0.139.1
 
 ### Arcodiant.Empyrean.Physics
