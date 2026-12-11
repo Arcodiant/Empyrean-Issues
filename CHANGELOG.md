@@ -8,6 +8,41 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.140.0
+
+### Arcodiant.Empyrean.Graphics
+
+- **Added: a colour and a light per triangle, at ray hits.** `PrimitiveAppearance` (in `Empyrean`; 8 bytes: `Rgba8 BaseColor` and an
+  RGB9E5 `Emission`; `From(Vector3, Vector3)`, `PackRgb9e5`, `UnpackRgb9e5`) is one record a triangle. Pass the
+  records with the mesh: `IGraphicsResourceManager.CreateMesh(meshData, ReadOnlySpan<PrimitiveAppearance>)`, the
+  overload that also takes per-vertex colours, and the two `QueueMesh` twins; `Mesh.HasPrimitiveAppearance` says a
+  mesh has them. A traced-GI, DDGI or reflection hit on such a triangle shades with the record's base colour in
+  place of the material's and adds its emission, on unlit, `Lit` and `Pbr` materials alike (a `Pbr` mesh's emissive
+  is replaced by the record's), so a coloured panel bleeds its colour and an emissive triangle lights a room.
+  Records cost 8 bytes a triangle and are not in the residency ledger. The direct view still draws the material's
+  colour, and the instance `Tint` and `Emissive` stay raster only. Creation throws `ArgumentException` for a mesh
+  that is not an indexed `TriangleList`, whose index count or a submesh's `StartIndex` is not a multiple of 3, or whose
+  record count is not `IndexCount / 3`. See the per-primitive
+  appearance guide. **What to update:** nothing, to keep the old look, unless your game substitutes its own `IGraphicsResourceManager`: implement the two new `CreateMesh` overloads, which take the records (the `QueueMesh` twins have default bodies that call them). To use it, build one record per triangle and
+  pass them with the mesh; give a base colour of black to an emitter that should add only light.
+- **Added: `MeshInstance.UserWord` and `InstancedBatch.UserWord`.** A `uint` the engine never interprets, copied to
+  every geometry-info row of the instance (a `LodGroup` uses its instance's word whichever level traces) and read
+  in Slang as `HitGeometry.userWord`. A change shows in the next top-level build with no bottom-level rebuild.
+  **What to update:** nothing; use it to tell instances of one mesh apart in your own ray-query shader.
+- **Changed: the geometry-info row grew from 64 to 96 bytes; visibility ABI 7.** New fields: the records' device
+  address (`uint64`) at 64, `UserWord` at 72, a reserved override word at 76 (always 0) and 16 reserved bytes. The
+  Slang `HitGeometry` gained `userWord`, `hasAppearance` and `appearance`; `shadeRayHit` and
+  `shadeRayHitSkyBodies` gained a form that takes a record, and `import empyrean` now declares `PrimitiveAppearance`,
+  `AppliedAppearance`, `unpackRgb9e5`, `applyPrimitiveAppearance` and `loadPrimitiveAppearance`. **What to update:**
+  rename a shader's own declaration of any of those five names, which now clashes; re-declare a hand-declared row
+  struct in a ray-query stage at 96 bytes (nothing rejects a stale 64-byte declaration, and it reads wrong past
+  the first row); recompile every visibility variant against ABI 7 (the engine refuses a stale one at
+  registration) and every shader that imports `empyrean`.
+- **Changed: `Lit` materials take DDGI and traced GI.** A `Lit` surface under a DDGI or traced-GI pipeline reads
+  the traced indirect diffuse in place of the flat ambient, as a `Pbr` surface does, so its look changes
+  (coloured bounce reaches it, and a lit room under GI is brighter). A pipeline with neither is unchanged.
+  **What to update:** check the look of `Lit` scenes under these pipelines; reference images move.
+
 ## 0.139.3
 
 ### Arcodiant.Empyrean.Graphics
