@@ -8,6 +8,17 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.142.5
+
+### Arcodiant.Empyrean.Navigation
+
+- **Fix: a lone agent no longer creeps through a turn into a narrow aisle.** Local avoidance
+  braked for the wall straight ahead even when the path turned before it, so a `NavAgent` with
+  nobody near it could spend over a second at a fraction of its `Speed`. Avoidance now runs only
+  while another agent on the region is within 12 agent radii; with one that near, a wall ahead can
+  still slow a tight turn. **What to update:** nothing; if you widened an aisle to hide the slowdown
+  of a lone agent, you can undo that.
+
 ## 0.142.4
 
 ### Arcodiant.Empyrean.Dev
