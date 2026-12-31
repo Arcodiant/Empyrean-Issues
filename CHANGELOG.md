@@ -8,6 +8,12 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.142.4
+
+### Arcodiant.Empyrean.Dev
+
+- **`--capture-at` takes a range of frames: `--capture-at=120-130,300`.** Every frame of the range is captured as before, and the change between them is written too: a colour-delta heatmap per frame after the first (`end.f0121.delta.png`), its numbers in that capture's new `delta` in the `--result` file (`changedFraction`, `meanDifference`, `maxDifference`, `changedBounds`), and one filmstrip of the range (`end.f0120-0130.strip.png`), listed in the result's new `filmstrips`. `AGENTS.md` (*Seeing change between frames*) says how to read them. **What to update:** nothing; single frames work as before and the result file only gains fields.
+
 ## 0.141.0
 
 ### Arcodiant.Empyrean.Graphics
