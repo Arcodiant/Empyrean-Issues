@@ -8,6 +8,16 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.142.6
+
+### Arcodiant.Empyrean.Dev
+
+- **Write what changed between one frame and the next while you play.** **F4** or the new Diff button on the playback overlay writes the two frames after the press and a colour-delta heatmap to `screenshots/`, and shows the numbers on the panel, which is left out of both frames. The action's id is **`DevPlaybackActions.Diff`**. From code, **`IDevFrameChange`** (registered by `UseDevRun`) does the same: `CaptureAsync(path)` returns a **`DevFrameChange`** with the three paths, `ChangedFraction`, `MeanDifference`, `MaxDifference` and `ChangedBounds`. **What to update:** a game that uses F4 itself now fires both while the panel is shown; rebind either.
+
+### Arcodiant.Empyrean.Graphics
+
+- **`IRenderPipelineSystem.FramesDrawn`** counts the frames the renderer has drawn; an update that draws nothing (a minimised window, a swapchain that went out of date) does not count. A tool that needs two consecutive drawn frames compares it. **What to update:** nothing; an implementation of your own reports -1, not counted, unless it overrides it.
+
 ## 0.142.5
 
 ### Arcodiant.Empyrean.Navigation
