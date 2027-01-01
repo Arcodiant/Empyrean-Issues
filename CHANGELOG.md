@@ -8,6 +8,55 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.143.0
+
+### Arcodiant.Empyrean.Graphics
+
+- **Fixed: a surface outside the DDGI probe grid takes ambient and environment light again, not the grid's edge
+  probes.** Outside the grid (the probe box grown by one probe spacing), a raster surface under a DDGI preset shades
+  from the flat ambient plus environment irradiance, under traced AO, as a ray hit there does, and a hybrid gather ray
+  leaving such a surface that meets nothing within `DdgiOptions.Distance` takes the environment in its direction.
+  Before, both read the edge probes inside the grid, so an open yard beside a dark probed room went black. Surfaces
+  inside the grid are unchanged. **What to update:** nothing; open ground around a probed building is brighter.
+- **New: an optional firefly ceiling for traced GI, and NaN-safe traced lighting.** Each gather sample's radiance is
+  capped at a luminance ceiling, keeping its hue: `DdgiOptions.MaxRayLuminance` (default
+  `DdgiOptions.DefaultMaxRayLuminance`, 8) under every traced GI preset; each DDGI probe ray's at
+  `DdgiOptions.MaxProbeRayLuminance` (default `DdgiOptions.DefaultMaxProbeRayLuminance`, 8). On stages you compose, set
+  `RayTracedGlobalIlluminationStage.MaxRayLuminance` and `DdgiProbeUpdateStage.MaxRayLuminance`. The ceiling is a biased
+  mitigation: light brighter than it, legitimate or not, loses the excess. The defaults are provisional and lose nothing
+  in daylit and emitter-lit rooms at half, one and two times their light; known bias, measured in linear HDR: glossy
+  spheres under a bright studio environment lose 16% of their raw indirect (6% shaded), and a small, very bright point
+  light beside a wall loses 43% raw (5% shaded) for a 99.3% cut in its firefly variance. `float.PositiveInfinity` (or
+  `--Empyrean:Ddgi:MaxRayLuminance=Infinity` through configuration) turns it off; a value
+  must be at least 2^-14, about 6.1e-5 (the smallest normal half float, the gather's precision), and not NaN. A non-finite sample is always dropped and never reaches a probe or the GI
+  buffer, ceiling on or off, and normals at traced hits no longer produce NaN on degenerate geometry.
+  `RenderPipelineContext` gains trailing `DdgiMaxRayLuminance` and `DdgiMaxProbeRayLuminance` parameters.
+- **Fixed: a traced reflection ray no longer starts below the surface it leaves, or heads under it,** however far the
+  shading normal tilts away from the geometric one, so a grazing mirror no longer shows a dark self-hit near the horizon.
+- **Fixed: in split-screen, one camera's traced lighting no longer shows in another camera's view.** With two or more
+  cameras on one target under a ray-traced preset, the traced sun shadow, AO, GI and reflections were read at the
+  position within the camera's rectangle rather than on the screen, so part of each view showed another camera's
+  shadows, occlusion or light. `FragContext.viewportUv`, as filled by `makeFragContext(input, fragCoord, viewportRect)`,
+  is now the fragment's position on the whole target whenever a traced screen buffer is bound (unchanged for a
+  single full-target camera); a custom fragment shader that passes it to `directionalShadowFactor` or
+  `ambientOcclusionFactor` needs no change. Do not use it as a camera-rectangle UV under a traced preset.
+- **Fixed: a DDGI volume whose probe grid exceeds the device's image-array limit is refused when it is created.** `ILightingService.CreateDdgiProbeVolume` throws an `ArgumentException` naming the probe count, the layers needed and the device limit, instead of a Vulkan validation error at allocation. New `ILightingService.MaxDdgiProbeCount` gives the most probes a volume may have on this device (2,048 on an RTX 5070 Ti). **What to update:** read it before creating a volume and widen the spacing or shrink the region when `DdgiGridTransform.FromBounds(...).TotalProbeCount` exceeds it.
+- Static meshes' ray-tracing bottom-level acceleration structures are compacted a few frames after their first
+  build, cutting the memory they hold (reported in `GraphicsResidencyStats.MeshBytes`). No API change; traced
+  output is unchanged. Skinned, posed and particle structures are not compacted.
+- **Fixed: split-screen traced views no longer bleed into each other at the seam.** The traced-visibility (shadow and AO) and GI denoisers read only inside their own camera's rectangle, spatially and from history, and renormalise the filter over the taps kept, so a camera's shadows, AO and indirect light no longer pick up the neighbouring view's pixels along the shared edge. The GI denoiser also writes black instead of a non-finite value. A full-screen camera changes only within three pixels of the framebuffer edge. **What to update:** nothing.
+- **Changed: traced ambient occlusion now occludes rough environment and sky-probe specular.** Rough metal indoors no longer reflects open sky: the prefiltered probe's share of the specular (not the traced reflection's) is multiplied by Lagarde's specular occlusion of the traced AO and N.V, an interim until traced glossy reflections. It reaches only `AmbientOcclusionOptions.Radius` (1 m by default), so metal farther than that from any occluder still reflects the probe. A frame with no traced AO composed is unchanged.
+- **Changed:** `RayTracingMode.ShadowsAndOcclusion` now also requires `shaderInt64`, and `Reflections` and `GlobalIllumination` also require ray queries. A device without them gets a lower preset (or `Off`) instead of failing at composition. `CanTraceReflections` and `CanTraceGlobalIllumination` include ray queries.
+- **Changed:** a NaN or negative `AmbientOcclusionOptions.Radius` or `DdgiOptions.Distance` is refused at startup, and a NaN or negative `RayTracedGlobalIlluminationStage.Distance` throws. 0 still disables, and `+Infinity` is still allowed for the distance.
+- **Ray hits take indirect light from one source.** Inside the DDGI grid (the probe box grown by one spacing), a DDGI
+  probe, gather or reflection hit takes the grid's irradiance in place of ambient and environment irradiance; outside
+  it, ambient and environment as before. Interiors lit by DDGI or the hybrid gather go **darker under a bright sky**,
+  since the sky is no longer counted twice. DDGI probe and gather hits now shade diffuse only (no specular); reflection
+  hits keep theirs. A gather hit reads the grid with the probes' visibility test, and leaves out a probe that sits inside a wall or behind a one-sided one (its rays meet back faces more than 15 % of the time), so the concave corners of a dark room, and the corners of a corridor bend in one-sided walls, do not glow. A probe ray's own hit leaves out the same probes, so the probes in a dark room next to a lit one round a one-sided corner stay dark. Limits: only the camera's lighting region's grid covers a hit, so a sealed building in another
+  region is still sky-lit at ray hits; a metal in a sealed room still reflects the sky in a traced mirror. In the Slang
+  module, `shadeRayHitWithoutSlotLights` and `rayHitSlotLights` gain forms taking the grid coverage and a
+  diffuse-only flag, `ddgiGridCovers` is new, and `RayHitSurface` gains `diffuseOnly`.
+
 ## 0.142.6
 
 ### Arcodiant.Empyrean.Dev
