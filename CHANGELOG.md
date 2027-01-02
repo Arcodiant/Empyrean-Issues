@@ -8,6 +8,19 @@ This file is generated from the `docs/CHANGELOG.md` shipped inside each package 
 nuget.org; do not edit it by hand. Links to package docs are reduced to their text: the
 docs are in the package, under `docs/`.
 
+## 0.143.2
+
+### Arcodiant.Empyrean.Graphics
+
+- **New: `DenoiseOptions.IrradianceOutput` writes one step of the traced GI filter, for measurement.** `Raw`,
+  `RawAccumulated`, `RawRejected`, `Spatial`, `SpatialAccumulated` or `MotionAndDepth` instead of the default `Final`,
+  which is unchanged and costs nothing. Nothing to update. See *Measuring one step of the filter* in
+  `guides/ray-traced-global-illumination.md`.
+- **New: `IRenderTargetReadback` reads `IrradianceDenoiseStage.ActiveIrradianceBuffer`** (linear `Rgba16Float`), which
+  faulted before, and **`RenderPipelineBuilder.FindStage<T>()`** returns the stage a preset composed.
+- **New: `DenoiseOptions` binds from configuration at `Empyrean:Denoise`.** If your configuration already has a section
+  of that name, it now takes effect.
+
 ## 0.143.0
 
 ### Arcodiant.Empyrean.Graphics
